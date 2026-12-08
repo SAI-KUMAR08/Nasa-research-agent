@@ -18,7 +18,7 @@ const reportSchema = z.object({
 
 function modelConfig(comparison = false) {
   const geminiKey = process.env.Gemini_api_key?.trim() || process.env.GEMINI_API_KEY?.trim() || process.env.gemini_api_key?.trim();
-  if (geminiKey) return {
+  if (process.env.AI_PROVIDER?.trim().toLowerCase() !== 'openai') return {
     apiKey: geminiKey,
     url: 'https://generativelanguage.googleapis.com/v1beta/models/',
     model: process.env.GEMINI_MODEL || 'gemini-flash-latest',
@@ -35,7 +35,7 @@ function modelConfig(comparison = false) {
 }
 
 async function generate(instruction, payload, config = modelConfig()) {
-  if (!config.apiKey) throw modelError('Set Gemini_api_key in the backend variables to enable AI responses.');
+  if (!config.apiKey) throw modelError('Set '+(config.provider === 'Gemini' ? 'Gemini_api_key' : 'OPENAI_API_KEY')+' in the backend environment and restart the server to enable AI responses.');
   let response;
   const gemini = config.provider === 'Gemini';
   const alternate = process.env.GEMINI_FALLBACK_MODEL?.trim() || 'gemini-flash-lite-latest';
@@ -97,7 +97,7 @@ async function planResearch({ question, context }, config) {
   if (/^(hi|hey|hello|good morning|good evening)( astra| there)?$/.test(text)) return direct('Hi! Iâ€™m Astra. What would you like to explore about life in space?');
   if (/^(thanks|thank you|thank you astra)$/.test(text)) return direct('Youâ€™re welcome! What else would you like to explore?');
   const words = terms(text.replace(/nasa['’]s/g, 'nasa'));
-  const programTerms = new Set('nasa major main project projects program programs mission missions most important current currently flagship biggest leading name s'.split(' '));
+  const programTerms = new Set('nasa major main project projects program programs mission missions most important current currently flagship biggest leading name s done by completed undertaken past historical has have been some all list examples of tell me about please'.split(' '));
   const overviewTerms = new Set([...programTerms, ...'research study studies science scientific work areas area topic topics fields field focus focuses priorities priority key tell me about overview general give list please doing conducts conduct'.split(' ')]);
   if (words.includes('nasa') && words.some(w => ['research','study','studies','science'].includes(w))
       && words.every(w => overviewTerms.has(w))) {
@@ -106,6 +106,13 @@ async function planResearch({ question, context }, config) {
       [{id:'NASA-Science', kind:'NASA science overview', title:'NASA Science', url:'https://science.nasa.gov/', evidence:overview}]);
   }
   if (words.includes('nasa') && words.some(w=>/^(project|program|mission)s?$/.test(w)) && words.every(w=>programTerms.has(w))) {
+    if (words.some(w=>['projects','programs','missions','completed','past','historical','done'].includes(w))) {
+      const examples = [
+        {id:'NASA-Apollo', title:'Apollo', url:'https://www.nasa.gov/the-apollo-program/', evidence:'Apollo landed astronauts on the Moon and returned lunar samples to Earth.'},
+        {id:'NASA-Shuttle', title:'Space Shuttle', url:'https://www.nasa.gov/space-shuttle/', evidence:'The Space Shuttle flew reusable orbiters and helped assemble the International Space Station.'}
+      ];
+      return direct('Two major NASA programs were Apollo and the Space Shuttle. '+examples.map(s=>s.evidence).join(' '), examples.map(s=>({...s,kind:'NASA program overview'})));
+    }
     const reply = 'One major NASA program is Artemis, which focuses on human exploration of the Moon.'
       + (context ? ' Did you mean a program like Artemis, or the project behind the research we were discussing?' : ' Are you interested in lunar exploration or a space biology project?');
     return direct(reply, [{id:'NASA-Artemis', kind:'NASA program overview', title:'NASA’s Artemis program',

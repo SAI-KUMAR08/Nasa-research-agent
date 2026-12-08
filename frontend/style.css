@@ -44,3 +44,13 @@ nav a{font-size:1.05rem}
 .chat .incoming .card{margin:0;min-width:0;max-width:calc(100% - 42px)}
 @media(max-width:760px){.intro h1{font-size:clamp(40px,9vw,56px)}}
 aside nav a{gap:12px;padding-inline:12px;white-space:nowrap}
+
+main{--chat-left:var(--side);--chat-gutter:clamp(12px,3vw,40px);--chat-bottom:max(16px,env(safe-area-inset-bottom))}
+.hero{height:100dvh;min-height:0;display:grid;align-items:center;padding-bottom:85px}
+.hero .intro{padding:0 4%}
+.hero .search,.chat .composer{
+  position:fixed;left:var(--chat-left);right:0;bottom:var(--chat-bottom);
+  margin:0 auto;width:min(900px,calc(100% - var(--chat-left) - 2 * var(--chat-gutter)));z-index:2
+}
+.chat.panel{padding-bottom:calc(100px + var(--chat-bottom))}
+@media(max-width:760px){main{--chat-left:0px}}

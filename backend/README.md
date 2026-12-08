@@ -1,6 +1,6 @@
 # Astra research backend
 
-Use Node.js 20+ and run npm ci in this directory. Set DATABASE_URL, JWT_SECRET (at least 32 characters), and Gemini_api_key in backend/.env. Run node database.js to initialize the schema, then npm start. Set NODE_ENV=production when serving over HTTPS. On Railway, set Gemini_api_key with this exact capitalization. Gemini handles planning, report writing and comparisons. GEMINI_MODEL optionally overrides the Google model. Existing OpenAI configurations remain supported when Gemini_api_key is absent. NCBI_EMAIL and NCBI_API_KEY are optional.
+Use Node.js 20+ and run npm ci in this directory. Set DATABASE_URL, JWT_SECRET (at least 32 characters), and Gemini_api_key in backend/.env. Run node database.js to initialize the schema, then npm start. Set NODE_ENV=production when serving over HTTPS. On Railway, set Gemini_api_key with this exact capitalization. Gemini handles planning, report writing and comparisons. GEMINI_MODEL optionally overrides the Google model. Gemini is the default. Set AI_PROVIDER=openai explicitly to use OpenAI. NCBI_EMAIL and NCBI_API_KEY are optional.
 
 Register or log in before using the research routes. Passwords are hashed with bcrypt. The server issues a signed 12-hour JWT in an HTTP-only cookie. Research sessions belong to their creator. Existing anonymous sessions remain in storage without an owner.
 

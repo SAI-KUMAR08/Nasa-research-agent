@@ -1,15 +1,17 @@
 .orbit-sky{position:absolute;inset:0;z-index:-1;isolation:isolate;overflow:hidden;pointer-events:none}
 .orbit-sky .distant-sky{mask-image:linear-gradient(to bottom,#000 48%,transparent 55%)}
 .orbit-sky .black-hole-art{
-  mask-image:linear-gradient(to bottom,transparent 51%,#000 58%,#000 94%,transparent),
-             linear-gradient(to right,transparent,#000 9%,#000 86%,transparent);
+  inset:0 0 auto auto;
+  width:min(57%,86vh);
+  aspect-ratio:1906 / 1032;
+  background:none;
+  clip-path:none;
+  mask-image:linear-gradient(to bottom,#000 68%,transparent),
+             linear-gradient(to right,transparent,#000 24%);
   mask-composite:intersect;
-  transform-origin:68% 76%;
-  transform:scale(.80);
-  overflow:hidden;
 }
-.disk-surface{position:absolute;right:0;bottom:0;width:117.8%;height:100%;opacity:0}
-@media(max-width:760px){.disk-surface{width:auto;max-width:none;height:100%;right:30%;transform:translateX(30%)}}
+.disk-surface{display:block;width:100%;height:100%;object-fit:cover}
+@media(max-width:760px){.orbit-sky .black-hole-art{width:78%}}
 .sky-star{position:absolute;width:2px;height:2px;background:#fff;border-radius:100%;box-shadow:0 0 4px #c2daff;animation:star-pulse var(--period) ease-in-out infinite alternate}
 .sky-star.flare{width:3px;height:3px;box-shadow:0 0 7px 1px #f8e2c6}
 .flare:before,.flare:after{content:'';position:absolute;top:50%;left:50%;width:13px;height:1px;background:linear-gradient(90deg,transparent,#fff3df,transparent);transform:translate(-50%,-50%)}.flare:after{transform:translate(-50%,-50%) rotate(90deg)}
