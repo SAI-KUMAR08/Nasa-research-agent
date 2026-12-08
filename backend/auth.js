@@ -2,7 +2,8 @@ const express = require('express');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcrypt');
 const { randomUUID } = require('node:crypto');
-const { rateLimit } = require('express-rate-limit');
+const { isIP } = require('node:net');
+const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 const { z } = require('zod');
 const { pool } = require('./database');
 
@@ -12,7 +13,13 @@ const secret = process.env.JWT_SECRET;
 if (!secret || secret.length < 32) throw Error('Configure a strong JWT_SECRET in backend/.env.');
 const cookie = {httpOnly:true, sameSite:'strict', secure:process.env.NODE_ENV === 'production', path:'/'};
 const credentials = z.object({ email:z.email().max(254).transform(v=>v.toLowerCase()), password:z.string().min(8).refine(v=>Buffer.byteLength(v)<=72) });
-const throttle = rateLimit({windowMs:600000, limit:75, standardHeaders:'draft-7',legacyHeaders:false, message:{error:'Too many attempts. Try again later.'}});
+// Railway's public ingress supplies X-Real-IP. Other deployments use the socket peer.
+function authRateLimitKey(req) {
+  const edgeIp = process.env.RAILWAY_ENVIRONMENT_ID && req.get('x-real-ip');
+  const address = edgeIp && isIP(edgeIp) ? edgeIp : req.socket.remoteAddress;
+  return ipKeyGenerator(address);
+}
+const throttle = rateLimit({keyGenerator:authRateLimitKey, windowMs:600000, limit:75, standardHeaders:'draft-7',legacyHeaders:false, message:{error:'Too many attempts. Try again later.'}});
 const dummy = bcrypt.hashSync(randomUUID(),12);
 function authorize(req,res,next) {
   const bearer=req.get('authorization')?.match(/^Bearer (.+)$/i)?.[1];
