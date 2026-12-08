@@ -25,7 +25,13 @@ aside nav{flex:0 0 auto}
 .brand span{font-size:12px}
 .search input{font-size:clamp(16px,1.2vw,20px)}
 nav a{font-size:1.05rem}
-.recent-chats h2,.recent-chats button{font-size:.95rem}
+.recent-chats h2{font-size:1.05rem}
+.recent-row>button:first-child{font-size:1.125rem;line-height:1.35;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;padding:0 6px;margin-block:6px}
+.recent-row button:focus-visible{outline-offset:-2px}
+.recent-row{min-height:42px;gap:4px}
+.chat .user-message,.chat .card p,.chat .composer input{font-size:clamp(18px,1.2vw,21px);line-height:1.55}
+.chat .trace,.chat details summary{font-size:1.05rem}
+.avatar-trigger{font-size:1.05rem}
 .recent-row{display:flex;align-items:center}
 .recent-row>button:first-child{flex:1;min-width:0}
 .recent-row .delete-chat{width:34px;height:34px;padding:0;display:grid;place-items:center;color:#c6bfb8}
