@@ -51,6 +51,8 @@ app.post('/api/research/demo-sessions', async (req, res) => {
      SELECT md5('astra-demo-v1:' || $1::text || sample.question)::uuid, $1::uuid,
             'sample', sample.question, sample.result, sample.saved
      FROM jsonb_to_recordset($2::jsonb) AS sample(question text, result jsonb, saved boolean)
+     WHERE NOT EXISTS (SELECT 1 FROM reach_agent.research_sessions existing
+                       WHERE existing.owner_id=$1::uuid AND existing.kind='sample' AND existing.question=sample.question)
      ON CONFLICT (id) DO NOTHING`,
     [req.account.sub, JSON.stringify(demoSessions)]
   );

@@ -186,5 +186,168 @@
         "conflicts": []
       }
     }
+  },
+  {
+    "question": "Demo \u00b7 How do roots find their direction in orbit?",
+    "saved": true,
+    "result": {
+      "question": "How do roots find their direction in orbit?",
+      "status": "curated example",
+      "sources": [
+        {
+          "id": "PMID-23217113",
+          "kind": "PubMed",
+          "title": "Plant growth strategies are remodeled by spaceflight",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/23217113/",
+          "evidence": "Time-lapse images showed that Arabidopsis roots could skew and wave in orbit. The two cultivars differed in how far their roots deviated from the light axis."
+        }
+      ],
+      "steps": [
+        {
+          "stage": "review",
+          "mode": "Curated presentation example",
+          "count": 1
+        }
+      ],
+      "plan": [],
+      "report": {
+        "summary": {
+          "text": "In an ISS experiment with directional light, Arabidopsis roots grew away from the light. Root paths differed between cultivars.",
+          "citations": [
+            "PMID-23217113"
+          ]
+        },
+        "findings": [
+          {
+            "text": "One cultivar skewed markedly to the right while the other followed a straighter path.",
+            "citations": [
+              "PMID-23217113"
+            ]
+          }
+        ],
+        "openQuestions": [
+          "How would the same cultivars grow under diffuse light?"
+        ],
+        "conflicts": []
+      }
+    }
+  },
+  {
+    "question": "Demo \u00b7 What does lettuce need to grow aboard the ISS?",
+    "saved": true,
+    "result": {
+      "question": "What does lettuce need to grow aboard the ISS?",
+      "status": "curated example",
+      "sources": [
+        {
+          "id": "NASA-VEGGIE",
+          "kind": "NASA",
+          "title": "Veggie Plant Growth System Activated on International Space Station",
+          "url": "https://www.nasa.gov/missions/station/veggie-plant-growth-system-activated-on-international-space-station/",
+          "evidence": "The first setup combined LED lighting with a root mat and six plant pillows containing red romaine lettuce seeds."
+        },
+        {
+          "id": "NASA-PLANT-HABITATS",
+          "kind": "NASA",
+          "title": "Growing Plants in Space",
+          "url": "https://www.nasa.gov/exploration-research-and-technology/growing-plants-in-space/",
+          "evidence": "NASA describes the crew-tended Veggie system and the more automated Advanced Plant Habitat, which uses sensors and environmental controls for experiments."
+        }
+      ],
+      "steps": [
+        {
+          "stage": "review",
+          "mode": "Curated presentation example",
+          "count": 2
+        }
+      ],
+      "plan": [],
+      "report": {
+        "summary": {
+          "text": "The Veggie chamber supplies light above the leaves and a contained growing medium around the roots.",
+          "citations": [
+            "NASA-VEGGIE",
+            "NASA-PLANT-HABITATS"
+          ]
+        },
+        "findings": [
+          {
+            "text": "The first red romaine experiment used six seed pillows and a root mat.",
+            "citations": [
+              "NASA-VEGGIE"
+            ]
+          },
+          {
+            "text": "Clay-based material helps distribute water and air around the roots.",
+            "citations": [
+              "NASA-PLANT-HABITATS"
+            ]
+          }
+        ],
+        "openQuestions": [
+          "How evenly do individual pillows deliver water throughout a crop cycle?"
+        ],
+        "conflicts": []
+      }
+    }
+  },
+  {
+    "question": "Demo \u00b7 How do researchers observe plants from Earth?",
+    "saved": false,
+    "result": {
+      "question": "How do researchers observe plants from Earth?",
+      "status": "curated example",
+      "sources": [
+        {
+          "id": "PMID-23217113",
+          "kind": "PubMed",
+          "title": "Plant growth strategies are remodeled by spaceflight",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/23217113/",
+          "evidence": "Time-lapse images showed that Arabidopsis roots could skew and wave in orbit. The two cultivars differed in how far their roots deviated from the light axis."
+        },
+        {
+          "id": "NASA-PLANT-HABITATS",
+          "kind": "NASA",
+          "title": "Growing Plants in Space",
+          "url": "https://www.nasa.gov/exploration-research-and-technology/growing-plants-in-space/",
+          "evidence": "NASA describes the crew-tended Veggie system and the more automated Advanced Plant Habitat, which uses sensors and environmental controls for experiments."
+        }
+      ],
+      "steps": [
+        {
+          "stage": "review",
+          "mode": "Curated presentation example",
+          "count": 2
+        }
+      ],
+      "plan": [],
+      "report": {
+        "summary": {
+          "text": "Researchers can observe growth remotely through images and environmental measurements. The instruments depend on the experiment.",
+          "citations": [
+            "PMID-23217113",
+            "NASA-PLANT-HABITATS"
+          ]
+        },
+        "findings": [
+          {
+            "text": "For the Arabidopsis experiment, investigators compared images from orbit with plants grown in a matching ground unit.",
+            "citations": [
+              "PMID-23217113"
+            ]
+          },
+          {
+            "text": "The Advanced Plant Habitat uses sensors and automated environmental controls.",
+            "citations": [
+              "NASA-PLANT-HABITATS"
+            ]
+          }
+        ],
+        "openQuestions": [
+          "Which changes are visible in photographs, and which require returned samples?"
+        ],
+        "conflicts": []
+      }
+    }
   }
 ]
