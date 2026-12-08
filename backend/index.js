@@ -50,6 +50,12 @@ app.get('/api/research/sessions',async(req,res)=>{
     return {...row,sources:[...sources.values()]};
   }));
 });
+app.delete('/api/research/sessions/:id', async (req, res) => {
+  if (!z.uuid().safeParse(req.params.id).success) return res.status(400).json({error:'Invalid session ID.'});
+  const deleted = await pool.query('DELETE FROM reach_agent.research_sessions WHERE id=$1 AND owner_id=$2', [req.params.id, req.account.sub]);
+  if (!deleted.rowCount) return res.status(404).json({error:'Session not found.'});
+  res.sendStatus(204);
+});
 app.patch('/api/research/sessions/:id/saved',async(req,res)=>{
   if(!z.uuid().safeParse(req.params.id).success || typeof req.body?.saved!=='boolean')return res.status(400).json({error:'Invalid bookmark.'});
   const updated=await pool.query('UPDATE reach_agent.research_sessions SET saved=$1 WHERE id=$2 AND owner_id=$3',[req.body.saved,req.params.id,req.account.sub]);

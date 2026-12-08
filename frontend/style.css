@@ -16,3 +16,25 @@ aside nav{flex:0 0 auto}
 .recent-chats small{padding-left:12px;color:#b6afa8}
 .recent-chats button:hover,.recent-chats button[aria-current]{background:#25221e}
 @media(max-height:580px){aside{overflow-y:auto}.recent-chats{min-height:85px}aside nav{gap:0;margin-top:12px}}
+
+.intro h1{font-size:clamp(42px,4.1vw,72px)}
+.intro p{font-size:clamp(16px,1.2vw,21px)}
+.intro .eyebrow{font-size:clamp(11px,.85vw,15px)}
+.brand strong{font-size:clamp(24px,1.7vw,30px)}
+.brand svg{width:44px;height:44px}
+.brand span{font-size:12px}
+.search input{font-size:clamp(16px,1.2vw,20px)}
+nav a{font-size:1.05rem}
+.recent-chats h2,.recent-chats button{font-size:.95rem}
+.recent-row{display:flex;align-items:center}
+.recent-row>button:first-child{flex:1;min-width:0}
+.recent-row .delete-chat{width:34px;height:34px;padding:0;display:grid;place-items:center;color:#c6bfb8}
+.recent-row .delete-chat:hover{color:#ffb9aa}
+.message-row{display:flex;gap:10px;align-items:flex-start;margin:16px 0}
+.outgoing{justify-content:flex-end}
+.outgoing .user-message{margin:0;overflow-wrap:anywhere}
+.message-row .avatar,.astra-avatar{flex:none;width:32px;height:32px}
+.astra-avatar{display:grid;place-items:center;background:var(--cream);color:#271f16;border-radius:50%}
+.chat .incoming .card{margin:0;min-width:0;max-width:calc(100% - 42px)}
+@media(max-width:760px){.intro h1{font-size:clamp(40px,9vw,56px)}}
+aside nav a{gap:12px;padding-inline:12px;white-space:nowrap}

@@ -1,7 +1,9 @@
 .orbit-sky{position:absolute;inset:0;z-index:-1;isolation:isolate;overflow:hidden;pointer-events:none}
 .orbit-sky .distant-sky{mask-image:linear-gradient(to bottom,#000 48%,transparent 55%)}
 .orbit-sky .black-hole-art{
-  mask-image:linear-gradient(to bottom,transparent 51%,#000 58%);
+  mask-image:linear-gradient(to bottom,transparent 51%,#000 58%,#000 94%,transparent),
+             linear-gradient(to right,transparent,#000 9%,#000 86%,transparent);
+  mask-composite:intersect;
   transform-origin:68% 76%;
   animation:black-hole-drift 11s ease-in-out -2.75s infinite alternate;
   will-change:transform
