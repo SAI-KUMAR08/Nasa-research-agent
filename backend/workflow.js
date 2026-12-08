@@ -16,13 +16,32 @@ const reportSchema = z.object({
   conflicts: z.array(finding)
 });
 
-async function generate(instruction, payload, apiKey = process.env.OPENAI_API_KEY) {
+function modelConfig(comparison = false) {
+  const geminiKey = process.env.Gemini_api_key?.trim();
+  if (geminiKey) return {
+    apiKey: geminiKey,
+    url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+    model: process.env.GEMINI_MODEL || 'gemini-4-hydrogen',
+    modelVariable: 'GEMINI_MODEL',
+    provider: 'Gemini'
+  };
+  return {
+    apiKey: (comparison && process.env.COMPARISON_API_KEY?.trim()) || process.env.OPENAI_API_KEY?.trim(),
+    url: 'https://api.openai.com/v1/chat/completions',
+    model: process.env.OPENAI_MODEL || 'gpt-4.1-mini',
+    modelVariable: 'OPENAI_MODEL',
+    provider: 'OpenAI'
+  };
+}
+
+async function generate(instruction, payload, config = modelConfig()) {
+  if (!config.apiKey) throw modelError('Set Gemini_api_key in the backend variables to enable AI responses.');
   let response;
-  try {response = await fetch('https://api.openai.com/v1/chat/completions', {
+  try {response = await fetch(config.url, {
     method: 'POST', signal: AbortSignal.timeout(30000),
-    headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
+    headers: { Authorization: 'Bearer ' + config.apiKey, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: process.env.OPENAI_MODEL || 'gpt-4.1-mini', response_format: { type: 'json_object' },
+      model: config.model, response_format: { type: 'json_object' },
       messages: [{ role: 'system', content: instruction }, { role: 'user', content: JSON.stringify(payload) }]
     })
   });
@@ -32,9 +51,9 @@ async function generate(instruction, payload, apiKey = process.env.OPENAI_API_KE
   if (!response.ok) {
     const detail=await response.json().catch(()=>({}));
     const code=detail.error?.code;
-    const message=response.status===429 ? (code==='insufficient_quota'?'AI quota exceeded. Check API billing or credits.':'AI rate limit reached. Wait a moment and retry.') :
+    const message=response.status===429 ? (code==='insufficient_quota'?'AI quota exceeded. Check API billing or credits.':config.provider+' rate or quota limit reached. Check your quota and retry later.') :
       response.status===401||response.status===403 ? 'The AI provider rejected the API credentials. Check the backend key and model permissions.' :
-      response.status===404 ? 'The configured AI model is unavailable. Check OPENAI_MODEL.' :
+      response.status===404 ? 'The configured AI model is unavailable. Check '+config.modelVariable+'.' :
       'AI provider request failed (HTTP '+response.status+'). Try again.';
     throw Object.assign(modelError(message),{status:response.status===429?429:502});
   }
@@ -55,7 +74,6 @@ async function planResearch({ question, context }, config) {
   let warning;
   let plan;
   try {
-    if (!process.env.OPENAI_API_KEY?.trim()) throw modelError('AI key is missing.');
     const data=await generate('Decide whether this message needs scientific evidence from NASA and PubMed. For greetings, conversation, help or other requests answerable without fresh research return JSON {kind:"conversation",reply:"..."}. For a question about research evidence return {kind:"research",plan:[{question,query}]} with 1 to 6 focused searches. Use prior conversation to resolve references. Do not invent citations.',{question,context});
     if(data.kind==='conversation')return direct(z.string().trim().min(1).max(6000).parse(data.reply));
     if(data.kind!=='research')throw Error('Invalid routing output');
@@ -187,7 +205,7 @@ function sessionContext(session, question, limit) {
     sources: ranked.slice(0, Math.min(limit, 5)).map(entry => entry.source)
   };
 }
-module.exports = { workflow, sessionContext, generate };
+module.exports = { workflow, sessionContext, generate, modelConfig };
 
 
 
