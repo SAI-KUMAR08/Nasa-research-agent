@@ -1,0 +1,168 @@
+{
+  "info": {
+    "name": "Space Biology Research API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Account register",
+      "request": {
+        "body": {
+          "raw": "{\"email\":\"{{email}}\",\"password\":\"{{password}}\"}",
+          "mode": "raw"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/register"
+      }
+    },
+    {
+      "name": "Account login",
+      "request": {
+        "body": {
+          "raw": "{\"email\":\"{{email}}\",\"password\":\"{{password}}\"}",
+          "mode": "raw"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Research",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/research",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"question\":\"spaceflight bone resistance exercise\",\"limit\":3}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Agent research",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/research/agent",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"question\":\"How does resistance exercise affect bone density during spaceflight and after landing?\",\"limit\":2}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "const d = pm.response.json();",
+              "pm.test(\"Each sub-question searched both sources\", () => d.plan.forEach((_, i) => pm.expect(d.steps.filter(s => s.subQuestion === i + 1).map(s => s.tool)).to.have.members([\"NASA NTRS\",\"PubMed\"])));",
+              "pm.test(\"Every report citation resolves\", () => [d.report.summary,...d.report.findings,...d.report.conflicts].forEach(f => f.citations.forEach(id => pm.expect(d.sources.some(s => s.id === id)).to.equal(true))));",
+              "if (d.sessionId) pm.collectionVariables.set(\"sessionId\", d.sessionId);"
+            ],
+            "type": "text/javascript"
+          },
+          "listen": "test"
+        }
+      ]
+    },
+    {
+      "name": "Saved session",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/research/sessions/{{sessionId}}"
+      }
+    },
+    {
+      "request": {
+        "body": {
+          "mode": "raw",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          },
+          "raw": "{\"question\":\"What did those studies find about recovery after landing?\",\"limit\":2}"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "method": "POST",
+        "url": "{{baseUrl}}/api/research/sessions/{{sessionId}}/follow-ups"
+      },
+      "name": "Follow-up question"
+    },
+    {
+      "name": "Agent research (live steps)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "text/event-stream"
+          }
+        ],
+        "url": "{{baseUrl}}/api/research/agent",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"question\":\"How does resistance exercise affect bone density during spaceflight and after landing?\",\"limit\":2}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    }
+  ]
+}
