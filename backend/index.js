@@ -11,7 +11,7 @@ const input = z.object({
 });
 
 const { terms } = require('./sources');
-const { workflow, sessionContext } = require('./workflow');
+const { workflow, sessionContext, modelConfig } = require('./workflow');
 function writeEvent(res, name, data) {
   if (!res.destroyed && !res.writableEnded) {
     res.write('event: ' + name + '\ndata: ' + JSON.stringify(data) + '\n\n');
@@ -31,7 +31,14 @@ function finishAgent(res, status, data) {
   writeEvent(res, data.error ? 'error' : 'result', { statusCode: status, ...data });
   res.end();
 }
-app.get('/health', (req, res) => res.json({ status: 'ok' }));
+app.get('/health', (req, res) => {
+  const config = modelConfig();
+  res.set('Cache-Control', 'no-store').json({
+    status: 'ok',
+    revision: process.env.RAILWAY_GIT_COMMIT_SHA?.slice(0, 7) || null,
+    configuredProvider: config.apiKey ? config.provider : null
+  });
+});
 const {router:authRouter,authorize}=require('./auth');
 app.use('/api/auth',authRouter);
 app.use('/api/research',authorize);
