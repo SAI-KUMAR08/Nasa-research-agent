@@ -16,7 +16,7 @@ function Trace({steps}) {
 }
 function Report({turn}) {
   const ref=(claim)=><React.Fragment>{claim.text} {claim.citations?.map(id=>{const s=turn.sources?.find(x=>x.id===id);return s&&<a className="cite" href={s.url} key={id} target="_blank" rel="noreferrer">{id}</a>})}</React.Fragment>;
-  if(turn.reply)return <article className="card"><small>Astra</small><p>{turn.reply}</p></article>;
+  if(turn.reply)return <article className="card"><small>Astra</small><p>{turn.reply}</p>{turn.sources?.map(s=><a className="cite" key={s.id} href={s.url} target="_blank" rel="noreferrer">{s.title}</a>)}</article>;
   const report=turn.report;
   return <article className="card"><small>{turn.turnNumber?'Follow-up '+turn.turnNumber:'Research report'} · {turn.status}</small>
   {turn.steps?.some(s=>s.warning)&&<p role="status">{turn.steps.find(s=>s.warning).warning} {turn.steps.some(s=>s.mode==='source excerpts')?'Showing cited source excerpts.':''}</p>}{report&&<><p>{ref(report.summary)}</p>{report.findings.length>0&&<h3>{turn.steps?.some(s=>s.mode==='source excerpts')?'More source excerpts':'Key findings'}</h3>}{report.findings.map((f,i)=><p key={i}>{ref(f)}</p>)}{report.conflicts?.length>0&&<><h3>Conflicting evidence</h3>{report.conflicts.map((f,i)=><p key={i}>{ref(f)}</p>)}</>}<h3>Open questions</h3>{report.openQuestions.map(q=><p key={q}>{q}</p>)}</>}

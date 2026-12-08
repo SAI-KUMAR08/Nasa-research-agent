@@ -88,18 +88,26 @@ function modelError(message) {
   return Object.assign(new Error(message),{status:503,publicMessage:message});
 }
 async function planResearch({ question, context }, config) {
-  function direct(reply) {
+  function direct(reply, sources = []) {
     const step={stage:'reply',mode:'conversation'};
     config.configurable?.onProgress?.(step);
-    return {reply,plan:[],steps:[step],sources:[],status:'complete'};
+    return {reply,plan:[],steps:[step],sources,status:'complete'};
   }
   const text=question.trim().toLowerCase().replace(/[!?.]+$/,'').trim();
   if (/^(hi|hey|hello|good morning|good evening)( astra| there)?$/.test(text)) return direct('Hi! Iâ€™m Astra. What would you like to explore about life in space?');
   if (/^(thanks|thank you|thank you astra)$/.test(text)) return direct('Youâ€™re welcome! What else would you like to explore?');
+  const words = terms(text.replace(/nasa['’]s/g, 'nasa'));
+  const programTerms = new Set('nasa major main project projects program programs mission missions most important current currently flagship biggest leading name s'.split(' '));
+  if (words.includes('nasa') && words.some(w=>/^(project|program|mission)s?$/.test(w)) && words.every(w=>programTerms.has(w))) {
+    const reply = 'One major NASA program is Artemis, which focuses on human exploration of the Moon.'
+      + (context ? ' Did you mean a program like Artemis, or the project behind the research we were discussing?' : ' Are you interested in lunar exploration or a space biology project?');
+    return direct(reply, [{id:'NASA-Artemis', kind:'NASA program overview', title:'NASA’s Artemis program',
+      url:'https://www.nasa.gov/humans-in-space/artemis/', evidence:'Artemis is NASA’s human lunar exploration program.'}]);
+  }
   let warning;
   let plan;
   try {
-    const data=await generate('Decide whether this message needs scientific evidence from NASA and PubMed. For greetings, conversation, help or other requests answerable without fresh research return JSON {kind:"conversation",reply:"..."}. For a question about research evidence return {kind:"research",plan:[{question,query}]} with 1 to 6 focused searches. Use prior conversation to resolve references. Do not invent citations.',{question,context});
+    const data=await generate('Decide whether this message needs scientific evidence from NASA and PubMed. For greetings, conversation, help or other requests answerable without fresh research return JSON {kind:"conversation",reply:"..."}. For a question about research evidence return {kind:"research",plan:[{question,query}]} with 1 to 6 focused searches. Use prior conversation to resolve references. If a request could refer to different projects, topics, or ranking criteria, ask a short clarification using the conversation form. Do not invent citations.',{question,context});
     if(data.kind==='conversation')return direct(z.string().trim().min(1).max(6000).parse(data.reply));
     if(data.kind!=='research')throw Error('Invalid routing output');
     plan=planSchema.parse(data.plan);
