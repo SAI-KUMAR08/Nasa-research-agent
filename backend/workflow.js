@@ -132,16 +132,19 @@ async function abstracts(query, limit) {
       kind: 'PubMed', evidence: sections.join(' ').slice(0, 6000) };
   });
 }
-async function search({ plan, limit, steps, context }, config) {
+async function search({ question, plan, limit, steps, context }, config) {
   const trace = [...steps];
   const earlier = context?.sources || [];
   const unique = new Map(earlier.map(source => [source.id, source]));
   const emit = config.configurable?.onProgress;
   function observe(step) { trace.push(step); emit?.(step); }
   if (context) observe({ stage: 'reuse', tool: 'Session history', count: earlier.length, sourceIds: earlier.map(s => s.id) });
-  for (const [index, task] of plan.entries()) {
+  let liveEvidence = false;
+  const searches = [...plan];
+  for (const [index, task] of searches.entries()) {
     const nasaQuery = task.nasaQuery || terms(task.query.replace(/\[[^\]]*\]/g, ' ')).join(' ') || task.question;
     function record(tool, query, items, status) {
+      if (items.some(item => item.evidence)) liveEvidence = true;
       for (const item of items) unique.set(item.id, item);
       observe({ stage: 'search', subQuestion: index + 1, tool, query, status, count: items.length, sourceIds: items.map(i => i.id) });
     }
@@ -156,6 +159,14 @@ async function search({ plan, limit, steps, context }, config) {
       await wait(400);
       record('PubMed', task.query, await abstracts(task.query, limit), 'ok');
     } catch { record('PubMed', task.query, [], 'unavailable'); }
+    if (!liveEvidence && index === plan.length - 1 && steps[0]?.mode === 'model') {
+      const topic = fallbackTopic(question.split(/[?!]/)[0] || question, context);
+      if (topic.length) {
+        const query = ['(spaceflight OR astronauts OR microgravity)', ...topic].join(' AND ');
+        searches.push({question, query, nasaQuery:topic.join(' ')});
+        observe({stage:'retry', mode:'topic search', query});
+      }
+    }
   }
   if (![...unique.values()].some(source=>source.evidence)) {
     const passages = searchNASA(terms(plan.map(p=>p.question).join(' ')),limit);
