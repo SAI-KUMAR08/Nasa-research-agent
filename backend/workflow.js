@@ -98,6 +98,13 @@ async function planResearch({ question, context }, config) {
   if (/^(thanks|thank you|thank you astra)$/.test(text)) return direct('Youâ€™re welcome! What else would you like to explore?');
   const words = terms(text.replace(/nasa['’]s/g, 'nasa'));
   const programTerms = new Set('nasa major main project projects program programs mission missions most important current currently flagship biggest leading name s'.split(' '));
+  const overviewTerms = new Set([...programTerms, ...'research study studies science scientific work areas area topic topics fields field focus focuses priorities priority key tell me about overview general give list please doing conducts conduct'.split(' ')]);
+  if (words.includes('nasa') && words.some(w => ['research','study','studies','science'].includes(w))
+      && words.every(w => overviewTerms.has(w))) {
+    const overview = 'NASA studies Earth, the Sun, other worlds, and the wider universe. Its biological and physical sciences research also examines what happens to living organisms and physical systems in space.';
+    return direct(overview + ' Which area would you like to explore? For example, we could look at how spaceflight affects astronaut health or how plants grow in microgravity.',
+      [{id:'NASA-Science', kind:'NASA science overview', title:'NASA Science', url:'https://science.nasa.gov/', evidence:overview}]);
+  }
   if (words.includes('nasa') && words.some(w=>/^(project|program|mission)s?$/.test(w)) && words.every(w=>programTerms.has(w))) {
     const reply = 'One major NASA program is Artemis, which focuses on human exploration of the Moon.'
       + (context ? ' Did you mean a program like Artemis, or the project behind the research we were discussing?' : ' Are you interested in lunar exploration or a space biology project?');
