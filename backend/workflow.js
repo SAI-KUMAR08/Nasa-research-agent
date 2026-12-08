@@ -38,7 +38,7 @@ async function generate(instruction, payload, config = modelConfig()) {
   if (!config.apiKey) throw modelError('Set Gemini_api_key in the backend variables to enable AI responses.');
   let response;
   const gemini = config.provider === 'Gemini';
-  const endpoint = gemini ? config.url + encodeURIComponent(config.model) + ':generateContent' : config.url;
+  const alternate = process.env.GEMINI_FALLBACK_MODEL?.trim() || 'gemini-flash-lite-latest';
   const auth = gemini ? {'x-goog-api-key': config.apiKey} : {Authorization: 'Bearer ' + config.apiKey};
   const request = {
     method: 'POST', signal: AbortSignal.timeout(30000),
@@ -54,6 +54,8 @@ async function generate(instruction, payload, config = modelConfig()) {
   };
   try {
     for (let attempt = 0; attempt < 3; attempt++) {
+      const model = gemini && attempt === 2 ? alternate : config.model;
+      const endpoint = gemini ? config.url + encodeURIComponent(model) + ':generateContent' : config.url;
       response = await fetch(endpoint, request);
       if (response.status !== 503 || attempt === 2) break;
       const header = response.headers.get('retry-after');
