@@ -67,7 +67,7 @@ function App({user,logout,onSave}){
  {turns.map((t,i)=><div key={i}><UserMessage user={user}>{t.question}</UserMessage><AstraMessage><Report turn={t}/></AstraMessage></div>)}
  {pending&&<><UserMessage user={user}>{pending}</UserMessage><AstraMessage><article className="card" role="status"><small>Astra is working…</small><Trace steps={steps}/></article></AstraMessage></>}
  <div ref={output}/>{session&&<form className="composer" onSubmit={e=>run(e,true)}><input aria-label="Follow-up question" required minLength={1} maxLength={500} disabled={busy} value={follow} onChange={e=>F(e.target.value)} placeholder="Ask a follow-up…"/><button disabled={busy}>Send</button></form>}</section>}</>}/>
- <Route path="/graph" element={<MemoryGraph sessions={history} open={open} refresh={refresh}/>}/>
+ <Route path="/graph" element={<MemoryGraph sessions={history} open={open}/>}/>
  <Route path="/compare" element={<CompareSessions history={history}/>}/> <Route path="/library" element={<section className="panel"><h1>Saved library</h1><h2>Saved sessions</h2>{history.filter(h=>h.saved).map(h=><button className="session" disabled={busy} key={h.id} onClick={()=>open(h.id)}>{h.title}<ArrowRight size={17}/></button>)}{!history.some(h=>h.saved)&&<p>No saved sessions yet.</p>}</section>}/>
  <Route path="/settings" element={<EditProfile user={user} onSave={onSave}/>}/>
  <Route path="*" element={<section className="panel"><h1>Page not found</h1><NavLink to="/">Back to Explore</NavLink></section>}/></Routes></main></>;
