@@ -20,8 +20,8 @@ function modelConfig(comparison = false) {
   const geminiKey = process.env.Gemini_api_key?.trim() || process.env.GEMINI_API_KEY?.trim() || process.env.gemini_api_key?.trim();
   if (geminiKey) return {
     apiKey: geminiKey,
-    url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
-    model: process.env.GEMINI_MODEL || 'gemini-4-hydrogen',
+    url: 'https://generativelanguage.googleapis.com/v1beta/models/',
+    model: process.env.GEMINI_MODEL || 'gemini-flash-latest',
     modelVariable: 'GEMINI_MODEL',
     provider: 'Gemini'
   };
@@ -37,17 +37,24 @@ function modelConfig(comparison = false) {
 async function generate(instruction, payload, config = modelConfig()) {
   if (!config.apiKey) throw modelError('Set Gemini_api_key in the backend variables to enable AI responses.');
   let response;
+  const gemini = config.provider === 'Gemini';
+  const endpoint = gemini ? config.url + encodeURIComponent(config.model) + ':generateContent' : config.url;
+  const auth = gemini ? {'x-goog-api-key': config.apiKey} : {Authorization: 'Bearer ' + config.apiKey};
   const request = {
     method: 'POST', signal: AbortSignal.timeout(30000),
-    headers: { Authorization: 'Bearer ' + config.apiKey, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
+    headers: { ...auth, 'Content-Type': 'application/json' },
+    body: JSON.stringify(gemini ? {
+      systemInstruction: {parts: [{text: instruction}]},
+      contents: [{role: 'user', parts: [{text: JSON.stringify(payload)}]}],
+      generationConfig: {responseMimeType: 'application/json'}
+    } : {
       model: config.model, response_format: { type: 'json_object' },
       messages: [{ role: 'system', content: instruction }, { role: 'user', content: JSON.stringify(payload) }]
     })
   };
   try {
     for (let attempt = 0; attempt < 3; attempt++) {
-      response = await fetch(config.url, request);
+      response = await fetch(endpoint, request);
       if (response.status !== 503 || attempt === 2) break;
       const header = response.headers.get('retry-after');
       const suggested = header && (/^\d+$/.test(header) ? Number(header) * 1000 : Date.parse(header) - Date.now());
@@ -69,7 +76,11 @@ async function generate(instruction, payload, config = modelConfig()) {
       'AI provider request failed (HTTP '+response.status+'). Try again.';
     throw Object.assign(modelError(message),{status:response.status===429?429:502});
   }
-  return JSON.parse((await response.json()).choices[0].message.content);
+  const data = await response.json();
+  const content = gemini
+    ? data.candidates?.[0]?.content?.parts?.filter(part => !part.thought).map(part => part.text || '').join('')
+    : data.choices?.[0]?.message?.content;
+  return JSON.parse(content);
 }
 function modelError(message) {
   return Object.assign(new Error(message),{status:503,publicMessage:message});
