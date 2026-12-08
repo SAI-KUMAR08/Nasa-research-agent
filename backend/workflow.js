@@ -37,21 +37,33 @@ function modelConfig(comparison = false) {
 async function generate(instruction, payload, config = modelConfig()) {
   if (!config.apiKey) throw modelError('Set Gemini_api_key in the backend variables to enable AI responses.');
   let response;
-  try {response = await fetch(config.url, {
+  const request = {
     method: 'POST', signal: AbortSignal.timeout(30000),
     headers: { Authorization: 'Bearer ' + config.apiKey, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model: config.model, response_format: { type: 'json_object' },
       messages: [{ role: 'system', content: instruction }, { role: 'user', content: JSON.stringify(payload) }]
     })
-  });
+  };
+  try {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      response = await fetch(config.url, request);
+      if (response.status !== 503 || attempt === 2) break;
+      const header = response.headers.get('retry-after');
+      const suggested = header && (/^\d+$/.test(header) ? Number(header) * 1000 : Date.parse(header) - Date.now());
+      const delay = Math.max(1000 * 2 ** attempt + Math.random() * 300, Number(suggested) || 0);
+      if (delay > 5000) break;
+      await response.body?.cancel();
+      await wait(delay, undefined, {signal:request.signal});
+    }
   } catch (error) {
-    throw modelError(error.name==='TimeoutError'?'AI request timed out. Try again.':'Could not reach the AI provider. Check your connection and retry.');
+    throw modelError(request.signal.aborted || error.name==='TimeoutError'?'AI request timed out. Try again.':'Could not reach the AI provider. Check your connection and retry.');
   }
   if (!response.ok) {
     const detail=await response.json().catch(()=>({}));
     const code=detail.error?.code;
     const message=response.status===429 ? (code==='insufficient_quota'?'AI quota exceeded. Check API billing or credits.':config.provider+' rate or quota limit reached. Check your quota and retry later.') :
+      response.status===503 ? config.provider+' is temporarily unavailable (HTTP 503). Please try again later.' :
       response.status===401||response.status===403 ? 'The AI provider rejected the API credentials. Check the backend key and model permissions.' :
       response.status===404 ? 'The configured AI model is unavailable. Check '+config.modelVariable+'.' :
       'AI provider request failed (HTTP '+response.status+'). Try again.';
