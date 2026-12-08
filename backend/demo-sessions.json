@@ -1,0 +1,190 @@
+[
+  {
+    "question": "Demo \u00b7 Can resistance exercise protect bone during spaceflight?",
+    "saved": true,
+    "result": {
+      "question": "Can resistance exercise protect bone during spaceflight?",
+      "status": "curated example",
+      "plan": [],
+      "steps": [
+        {
+          "stage": "review",
+          "mode": "Curated presentation example",
+          "count": 2
+        }
+      ],
+      "sources": [
+        {
+          "title": "Benefits for bone from resistance exercise and nutrition in long-duration spaceflight",
+          "id": "PMID-22549960",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/22549960/",
+          "kind": "PubMed",
+          "evidence": "The authors evaluated resistance exercise and nutrition together on four- to six-month missions. Their findings varied by skeletal region."
+        },
+        {
+          "title": "Skeletal health in long-duration astronauts: NASA Bone Summit",
+          "id": "PMID-23553962",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/23553962/",
+          "kind": "PubMed",
+          "evidence": "The panel reviewed observations from 35 long-duration crew members, including hip imaging and estimates of bone strength."
+        }
+      ],
+      "report": {
+        "summary": {
+          "text": "In one ISS study, astronauts using the advanced exercise device maintained bone density at several measured sites while also maintaining body mass and adequate vitamin D status.",
+          "citations": [
+            "PMID-22549960"
+          ]
+        },
+        "findings": [
+          {
+            "text": "Exercise and nutrition were evaluated together, which limits how confidently the result can be attributed to the device alone.",
+            "citations": [
+              "PMID-22549960"
+            ]
+          }
+        ],
+        "openQuestions": [
+          "Would a similar pattern hold on missions longer than six months?"
+        ],
+        "conflicts": []
+      },
+      "followUps": [
+        {
+          "question": "Can we credit the exercise device alone?",
+          "turnNumber": 1,
+          "reply": "The study tracked exercise alongside nutrition. Maintaining bone at some sites does not establish how much each factor contributed.",
+          "sources": [
+            {
+              "title": "Benefits for bone from resistance exercise and nutrition in long-duration spaceflight",
+              "id": "PMID-22549960",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/22549960/",
+              "kind": "PubMed",
+              "evidence": "The authors evaluated resistance exercise and nutrition together on four- to six-month missions. Their findings varied by skeletal region."
+            }
+          ],
+          "status": "curated example",
+          "steps": []
+        }
+      ]
+    }
+  },
+  {
+    "question": "Demo \u00b7 What does a hip scan tell us after a mission?",
+    "saved": true,
+    "result": {
+      "question": "What does a hip scan tell us after a mission?",
+      "status": "curated example",
+      "plan": [],
+      "steps": [
+        {
+          "stage": "review",
+          "mode": "Curated presentation example",
+          "count": 2
+        }
+      ],
+      "sources": [
+        {
+          "title": "Skeletal health in long-duration astronauts: NASA Bone Summit",
+          "id": "PMID-23553962",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/23553962/",
+          "kind": "PubMed",
+          "evidence": "The panel reviewed observations from 35 long-duration crew members, including hip imaging and estimates of bone strength."
+        },
+        {
+          "title": "Risk of bone fracture due to spaceflight-induced changes to bone",
+          "id": "NTRS-20240005190",
+          "url": "https://ntrs.nasa.gov/citations/20240005190",
+          "kind": "NASA NTRS",
+          "evidence": "The NASA evidence report examines skeletal strength and the risk of fractures during and after missions."
+        }
+      ],
+      "report": {
+        "summary": {
+          "text": "The NASA Bone Summit examined several ways to assess the hip after spaceflight, including bone density imaging and computer estimates of strength.",
+          "citations": [
+            "PMID-23553962"
+          ]
+        },
+        "findings": [
+          {
+            "text": "The panel reviewed 35 crew members who flew missions lasting about four to six months.",
+            "citations": [
+              "PMID-23553962"
+            ]
+          },
+          {
+            "text": "NASA\u2019s fracture-risk report frames skeletal strength as an operational concern during and after flight.",
+            "citations": [
+              "NTRS-20240005190"
+            ]
+          }
+        ],
+        "openQuestions": [
+          "Which measurements best predict fracture risk for a returning astronaut?"
+        ],
+        "conflicts": []
+      }
+    }
+  },
+  {
+    "question": "Demo \u00b7 How do researchers connect bone loss to fracture risk?",
+    "saved": false,
+    "result": {
+      "question": "How do researchers connect bone loss to fracture risk?",
+      "status": "curated example",
+      "plan": [],
+      "steps": [
+        {
+          "stage": "review",
+          "mode": "Curated presentation example",
+          "count": 3
+        }
+      ],
+      "sources": [
+        {
+          "title": "Risk of bone fracture due to spaceflight-induced changes to bone",
+          "id": "NTRS-20240005190",
+          "url": "https://ntrs.nasa.gov/citations/20240005190",
+          "kind": "NASA NTRS",
+          "evidence": "The NASA evidence report examines skeletal strength and the risk of fractures during and after missions."
+        },
+        {
+          "title": "Benefits for bone from resistance exercise and nutrition in long-duration spaceflight",
+          "id": "PMID-22549960",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/22549960/",
+          "kind": "PubMed",
+          "evidence": "The authors evaluated resistance exercise and nutrition together on four- to six-month missions. Their findings varied by skeletal region."
+        },
+        {
+          "title": "Skeletal health in long-duration astronauts: NASA Bone Summit",
+          "id": "PMID-23553962",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/23553962/",
+          "kind": "PubMed",
+          "evidence": "The panel reviewed observations from 35 long-duration crew members, including hip imaging and estimates of bone strength."
+        }
+      ],
+      "report": {
+        "summary": {
+          "text": "Exercise studies and fracture-risk assessments ask different questions. One measures how bone changes with countermeasures; the other asks what those changes imply for skeletal strength.",
+          "citations": [
+            "PMID-22549960",
+            "NTRS-20240005190"
+          ]
+        },
+        "findings": [
+          {
+            "text": "The Bone Summit considered modeled hip strength alongside imaging measurements, providing a way to compare different endpoints.",
+            "citations": [
+              "PMID-23553962"
+            ]
+          }
+        ],
+        "openQuestions": [
+          "How well do modeled changes in strength predict observed fractures?"
+        ],
+        "conflicts": []
+      }
+    }
+  }
+]

@@ -4,6 +4,10 @@
     {
       "source": "/api/:path*",
       "destination": "https://nasa-research-agent-production.up.railway.app/api/:path*"
+    },
+    {
+      "source": "/graph",
+      "destination": "/index.html"
     }
   ]
 }

@@ -44,6 +44,18 @@ app.get('/health', (req, res) => {
 const {router:authRouter,authorize}=require('./auth');
 app.use('/api/auth',authRouter);
 app.use('/api/research',authorize);
+const demoSessions = require('./demo-sessions.json');
+app.post('/api/research/demo-sessions', async (req, res) => {
+  const saved = await pool.query(
+    `INSERT INTO reach_agent.research_sessions (id, owner_id, kind, question, result, saved)
+     SELECT md5('astra-demo-v1:' || $1::text || sample.question)::uuid, $1::uuid,
+            'sample', sample.question, sample.result, sample.saved
+     FROM jsonb_to_recordset($2::jsonb) AS sample(question text, result jsonb, saved boolean)
+     ON CONFLICT (id) DO NOTHING`,
+    [req.account.sub, JSON.stringify(demoSessions)]
+  );
+  res.status(saved.rowCount ? 201 : 200).json({added: saved.rowCount});
+});
 app.get('/api/research/sessions',async(req,res)=>{
   const {rows}=await pool.query(`SELECT id,question AS title,created_at,saved,result FROM reach_agent.research_sessions WHERE owner_id=$1 ORDER BY coalesce((result #>> '{followUps,-1,createdAt}')::timestamptz,created_at) DESC`,[req.account.sub]);
   res.json(rows.map(({result,...row})=>{
